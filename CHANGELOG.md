@@ -4,6 +4,13 @@ All notable changes to TI Voting are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.0] - 2026-11-28
+
+### Added
+- Spectators can follow a game live with a spectator link, shared from Invite in the game header with a QR code. They see the agenda, the voting progress and who voted, but not how players voted while Hidden Agenda is on. Once voting ends they see the results and the outcome, also when the Speaker doesn't show results to the players, and an Earlier agendas list shows the outcome of each finished vote. Spectators cannot vote or change anything. The link has its own secret token, so knowing the game code is not enough to watch, and the Speaker can replace it in the Speaker Settings so the old link stops working.
+- The Speaker can end the game in the Speaker Settings, between agendas. Every player and spectator then sees an end-game report. It shows each agenda with its outcome, the results and how each player voted, also on agendas voted with Hidden Agenda. It also has a table of players with the influence they spent, how often they voted for the winning outcome, their biggest vote and their correct predictions, and highlights such as the biggest spender, the closest vote and the laws that passed. The report can be printed or saved as a PDF.
+- An ended game can't be joined or rejoined, and no agendas, votes or predictions can be added. The Speaker can reopen it.
+
 ## [1.10.5] - 2026-11-27
 
 ### Changed
@@ -250,6 +257,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Milty draft integration to load factions and planets.
 - Planet agendas (any, industrial, cultural, hazardous, non-home), with extra tiles that can be added by tile number.
 
+[1.11.0]: https://github.com/burnacid/ti-voting/compare/v1.10.5...v1.11.0
+[1.10.5]: https://github.com/burnacid/ti-voting/compare/v1.10.4...v1.10.5
 [1.10.4]: https://github.com/burnacid/ti-voting/compare/v1.10.3...v1.10.4
 [1.10.3]: https://github.com/burnacid/ti-voting/compare/v1.10.2...v1.10.3
 [1.10.2]: https://github.com/burnacid/ti-voting/compare/v1.10.1...v1.10.2

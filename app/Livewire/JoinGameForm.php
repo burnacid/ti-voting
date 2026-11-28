@@ -147,6 +147,11 @@ class JoinGameForm extends Component
         RateLimiter::hit($throttleKey, 600);
 
         $game = Game::where('code', strtoupper($this->gameCode))->first();
+        if ($game?->isEnded()) {
+            $this->addError('playerName', 'This game has already ended.');
+            return;
+        }
+
         $player = $game?->players()->where('name', $this->playerName)->first();
         if (!$player) {
             $this->addError('playerName', 'Choose your name.');

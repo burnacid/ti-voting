@@ -67,6 +67,17 @@ Route::get('/game/{code}', function (string $code) {
     return view('game', ['game' => $game, 'player' => $player]);
 })->name('game.show');
 
+// Read-only view for spectators. The secret token, not the game code, so knowing the code is not enough to watch
+Route::get('/watch/{token}', function (string $token) {
+    $game = strlen($token) === 40 ? Game::where('spectator_token', $token)->first() : null;
+
+    abort_unless($game, 404);
+
+    Log::shareContext(['game' => $game->code]);
+
+    return view('spectate', ['game' => $game]);
+})->middleware('throttle:60,1')->name('game.spectate');
+
 // For players who lost their session: pick your name, another player confirms it is you
 Route::get('/game/{code}/rejoin', function (string $code) {
     $game = Game::where('code', strtoupper($code))->first();

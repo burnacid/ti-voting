@@ -205,6 +205,18 @@ class GameDashboard extends Component
         return false;
     }
 
+    // After the Speaker ended the game nothing can be played until they reopen it
+    private function refuseWhenEnded(): bool
+    {
+        if (!$this->game->isEnded()) {
+            return false;
+        }
+
+        $this->dispatch('flashMessage', ['This game has ended.', 'error']);
+
+        return true;
+    }
+
     // After a change to the game: every other screen reloads it through the broadcast, this one right away
     private function broadcastChange(): void
     {
@@ -218,6 +230,10 @@ class GameDashboard extends Component
             return;
         }
 
+        if (!$this->showCreateAgenda && $this->refuseWhenEnded()) {
+            return;
+        }
+
         $this->showCreateAgenda = !$this->showCreateAgenda;
 
         if (!$this->showCreateAgenda) {
@@ -227,7 +243,7 @@ class GameDashboard extends Component
 
     public function createAgenda()
     {
-        if (!$this->requireSpeaker('Only the Speaker can create agendas.')) {
+        if (!$this->requireSpeaker('Only the Speaker can create agendas.') || $this->refuseWhenEnded()) {
             return;
         }
 
@@ -522,6 +538,10 @@ class GameDashboard extends Component
 
     public function makePrediction()
     {
+        if ($this->refuseWhenEnded()) {
+            return;
+        }
+
         // Only while checking "When" and "After" action cards, before anyone can vote
         $currentAgenda = $this->game->currentAgenda();
         if (!$currentAgenda || $currentAgenda->reveal_step === null) {
@@ -597,6 +617,10 @@ class GameDashboard extends Component
 
     public function submitVote()
     {
+        if ($this->refuseWhenEnded()) {
+            return;
+        }
+
         $currentAgenda = $this->game->currentAgenda();
 
         if (!$currentAgenda) {
@@ -919,7 +943,7 @@ class GameDashboard extends Component
     // Star Chart: draw a random system tile that is not on the map yet. Any player can draw, everyone sees the result
     public function drawStarChart()
     {
-        if (!$this->game->milty_draft_data) {
+        if (!$this->game->milty_draft_data || $this->refuseWhenEnded()) {
             return;
         }
 
@@ -1005,7 +1029,7 @@ class GameDashboard extends Component
 
     public function startAgendaPhase()
     {
-        if (!$this->player->is_speaker || !$this->game->managed_influence) {
+        if (!$this->player->is_speaker || !$this->game->managed_influence || $this->refuseWhenEnded()) {
             return;
         }
 
@@ -1054,6 +1078,54 @@ class GameDashboard extends Component
 
         $this->reset('phaseInfluence');
         $this->dispatch('influence-changed');
+        $this->broadcastChange();
+    }
+
+    // Shows every player and spectator the end-game report. Only between agendas, so no vote is left half done
+    public function endGame()
+    {
+        if (!$this->requireSpeaker('Only the Speaker can end the game.') || $this->game->isEnded()) {
+            return;
+        }
+
+        if ($this->game->currentAgenda()) {
+            $this->dispatch('flashMessage', ['Finish the current agenda first.', 'error']);
+            return;
+        }
+
+        $this->game->update(['status' => 'completed', 'ended_at' => now()]);
+        Log::info('Game ended', ['agendas' => $this->game->agendas()->where('status', 'completed')->count()]);
+
+        $this->dispatch('flashMessage', ['The game has ended. Every player and spectator now sees the end-game report.', 'success']);
+        $this->broadcastChange();
+    }
+
+    // E.g. when the game was ended by mistake
+    public function reopenGame()
+    {
+        if (!$this->requireSpeaker('Only the Speaker can reopen the game.') || !$this->game->isEnded()) {
+            return;
+        }
+
+        $this->game->update(['status' => 'active', 'ended_at' => null]);
+        Log::info('Game reopened');
+
+        $this->dispatch('flashMessage', ['The game is open again. You can reveal the next agenda.', 'success']);
+        $this->broadcastChange();
+    }
+
+    // A new spectator link, so the old one stops working, e.g. when it was shared too widely
+    public function regenerateSpectatorLink()
+    {
+        if (!$this->requireSpeaker('Only the Speaker can change the spectator link.')) {
+            return;
+        }
+
+        $this->game->regenerateSpectatorToken();
+        Log::info('Spectator link replaced');
+
+        $this->dispatch('flashMessage', ['New spectator link made. The old link no longer works.', 'success']);
+        $this->dispatch('spectator-link-changed', url: $this->game->spectateUrl());
         $this->broadcastChange();
     }
 
@@ -1230,10 +1302,11 @@ class GameDashboard extends Component
             return '<div></div>';
         }
 
-        $currentAgenda = $this->game->currentAgenda();
+        $ended = $this->game->isEnded();
+        $currentAgenda = $ended ? null : $this->game->currentAgenda();
 
         // Results of the last ended agenda remain visible to the Speaker, and to everyone when the Speaker shows them
-        if (!$currentAgenda && ($this->player->is_speaker || $this->game->show_results)) {
+        if (!$ended && !$currentAgenda && ($this->player->is_speaker || $this->game->show_results)) {
             $currentAgenda = $this->game->lastCompletedAgenda();
         }
 
@@ -1288,9 +1361,11 @@ class GameDashboard extends Component
             'players' => $players,
             'noInfluence' => $noInfluence,
             'onlyAbstain' => $onlyAbstain,
-            'needsPhaseInfluence' => $this->game->needsInfluenceFrom($this->player),
+            'needsPhaseInfluence' => !$ended && $this->game->needsInfluenceFrom($this->player),
+            // The end-game report, which shows every vote, so only once the Speaker ended the game
+            'summary' => $ended ? $this->game->summary() : null,
             // For the Speaker: who did not enter their influence for this agenda phase yet
-            'missingInfluence' => $players->filter(fn ($gamePlayer) => $this->game->needsInfluenceFrom($gamePlayer))->values(),
+            'missingInfluence' => $ended ? collect() : $players->filter(fn ($gamePlayer) => $this->game->needsInfluenceFrom($gamePlayer))->values(),
             // Without Hidden Agenda every player sees how each player voted, keyed by player id
             'openVotes' => $currentAgenda && !$currentAgenda->secret_votes ? $currentAgenda->votes()->get()->keyBy('player_id') : collect(),
             'hasVoted' => $hasVoted,
@@ -1300,7 +1375,7 @@ class GameDashboard extends Component
             'showResults' => $showResults,
             'voteResults' => $voteResults,
             'predictions' => $currentAgenda ? $currentAgenda->predictions()->with('player')->oldest()->get() : collect(),
-            'correctVoterPredictions' => $this->correctVoterPredictions(),
+            'correctVoterPredictions' => $ended ? collect() : $this->correctVoterPredictions(),
         ]);
     }
 }

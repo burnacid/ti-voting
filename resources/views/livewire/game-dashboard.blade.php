@@ -100,34 +100,15 @@
     @endif
 
     <!-- Laws in effect, shown to every player -->
-    @if($game->representative_government)
-        <div class="flex items-start gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
-            <span class="shrink-0 mt-0.5 px-2 py-0.5 rounded text-xs font-semibold uppercase bg-amber-200 text-amber-900 dark:bg-amber-800 dark:text-amber-100">Law</span>
-            <div>
-                <p class="font-semibold text-amber-900 dark:text-amber-100">Representative Government is in effect</p>
-                <p class="text-sm text-amber-800 dark:text-amber-200">
-                    @php($mecatolRex = $game->mecatolRexPlayer?->name)
-                    Players cannot exhaust planets to vote. Each player casts 1 vote on each agenda{{ $game->absol_agendas
-                        ? ', except the player who controls Mecatol Rex' . ($mecatolRex ? " ({$mecatolRex})" : '') . ', who may cast 2. Players cannot cast additional votes.'
-                        : '.' }}
-                </p>
-            </div>
-        </div>
-    @endif
-    @if($game->termLimitsInEffect())
-        <div class="flex items-start gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
-            <span class="shrink-0 mt-0.5 px-2 py-0.5 rounded text-xs font-semibold uppercase bg-amber-200 text-amber-900 dark:bg-amber-800 dark:text-amber-100">Law</span>
-            <div>
-                <p class="font-semibold text-amber-900 dark:text-amber-100">Term Limits is in effect</p>
-                <p class="text-sm text-amber-800 dark:text-amber-200">
-                    When an agenda resolves the way the Speaker voted or predicted, or the Speaker broke the tie, the other player who cast the most votes for an outcome that was not resolved takes the speaker token.
-                </p>
-            </div>
-        </div>
+    <x-laws-in-effect :game="$game" />
+
+    <!-- The Speaker ended the game: the end-game report replaces the agendas -->
+    @if($summary)
+        <x-game-summary :summary="$summary" />
     @endif
 
     <!-- Speaker: reveal the next agenda, shown above the tabs -->
-    @if($player->is_speaker && $currentAgenda?->status !== 'voting')
+    @if($player->is_speaker && $currentAgenda?->status !== 'voting' && !$summary)
         @if($showCreateAgenda)
             <div class="bg-white dark:bg-gray-800 rounded-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Create New Agenda</h3>
@@ -992,6 +973,8 @@
                                     Resolve action cards with the agenda below before voting opens.
                                 @elseif($currentAgenda?->status === 'voting')
                                     Voting is open.
+                                @elseif($summary)
+                                    The game has ended. Reopen it below to play on.
                                 @else
                                     Reveal the next agenda when you are ready.
                                 @endif
@@ -1098,6 +1081,60 @@
                                                   label="The Fracture is in play"
                                                   description="Adds Cocytus, Lethe, Phlegethon and Styx to planet agendas." />
                             @endif
+                        </div>
+                    </section>
+
+                    <!-- Spectators follow the game with a secret link -->
+                    <section aria-labelledby="speaker-spectators">
+                        <h3 id="speaker-spectators" class="{{ $sectionHeading }}">Spectators</h3>
+                        <div class="{{ $sectionPanel }}">
+                            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-3 sm:px-4">
+                                <span>
+                                    <span class="block font-medium text-gray-900 dark:text-white">Spectator link</span>
+                                    <span class="block text-sm text-gray-600 dark:text-gray-400">
+                                        Share it from Invite players. Anyone with the link can watch, but not vote. A new link stops the old one from working.
+                                    </span>
+                                </span>
+                                <button wire:click="regenerateSpectatorLink"
+                                        wire:confirm="Make a new spectator link? The old link stops working."
+                                        class="w-full sm:w-auto shrink-0 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-100 font-semibold py-3 sm:py-2 px-4 rounded-lg transition-colors">
+                                    New spectator link
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- End the game and show the end-game report -->
+                    <section aria-labelledby="speaker-game">
+                        <h3 id="speaker-game" class="{{ $sectionHeading }}">Game</h3>
+                        <div class="{{ $sectionPanel }}">
+                            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-3 sm:px-4">
+                                @if($summary)
+                                    <span>
+                                        <span class="block font-medium text-gray-900 dark:text-white">The game has ended</span>
+                                        <span class="block text-sm text-gray-600 dark:text-gray-400">Reopen it to reveal more agendas, for example when it was ended by mistake.</span>
+                                    </span>
+                                    <button wire:click="reopenGame"
+                                            class="w-full sm:w-auto shrink-0 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold py-3 sm:py-2 px-4 rounded-lg transition-colors">
+                                        Reopen game
+                                    </button>
+                                @else
+                                    <span>
+                                        <span class="block font-medium text-gray-900 dark:text-white">End game</span>
+                                        <span class="block text-sm text-gray-600 dark:text-gray-400">
+                                            Every player and spectator sees the end-game report, including how each player voted on secret agendas. No one can join anymore.
+                                            @if($agendaOpen)
+                                                Finish the current agenda first.
+                                            @endif
+                                        </span>
+                                    </span>
+                                    <button wire:click="endGame" @disabled($agendaOpen)
+                                            wire:confirm="End the game? Every player sees the end-game report, including how everyone voted on secret agendas."
+                                            class="w-full sm:w-auto shrink-0 bg-red-600 hover:bg-red-700 active:bg-red-800 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold py-3 sm:py-2 px-4 rounded-lg transition-colors">
+                                        End game
+                                    </button>
+                                @endif
+                            </div>
                         </div>
                     </section>
                 </div>

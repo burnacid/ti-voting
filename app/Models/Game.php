@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\PlanetService;
+use App\Support\GameSummary;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class Game extends Model
 {
@@ -36,6 +38,8 @@ class Game extends Model
         'agenda_phase_started_at',
         'star_chart_tiles',
         'status',
+        'spectator_token',
+        'ended_at',
     ];
 
     // Same as the column default, so a new game has secret votes before it is reloaded
@@ -55,6 +59,7 @@ class Game extends Model
         'managed_influence' => 'boolean',
         'agenda_phase_started_at' => 'datetime',
         'star_chart_tiles' => 'array',
+        'ended_at' => 'datetime',
     ];
 
     public function players(): HasMany
@@ -115,9 +120,55 @@ class Game extends Model
      */
     public function joinQrSvg(int $size = 240): string
     {
-        $svg = (new Writer(new ImageRenderer(new RendererStyle($size, 1), new SvgImageBackEnd())))->writeString($this->joinUrl());
+        return self::qrSvg($this->joinUrl(), $size);
+    }
+
+    private static function qrSvg(string $url, int $size): string
+    {
+        $svg = (new Writer(new ImageRenderer(new RendererStyle($size, 1), new SvgImageBackEnd())))->writeString($url);
 
         return preg_replace('/^<\?xml[^>]*>\s*/', '', $svg);
+    }
+
+    /**
+     * Secret part of the read-only spectator link. Unlike the game code it does not let anyone join,
+     * and the Speaker can replace it to stop old links from working.
+     */
+    public function spectatorToken(): string
+    {
+        if (!$this->spectator_token) {
+            $this->regenerateSpectatorToken();
+        }
+
+        return $this->spectator_token;
+    }
+
+    public function regenerateSpectatorToken(): void
+    {
+        $this->update(['spectator_token' => Str::random(40)]);
+    }
+
+    // Page where anyone with the link follows the game without playing
+    public function spectateUrl(): string
+    {
+        return route('game.spectate', $this->spectatorToken());
+    }
+
+    public function spectateQrSvg(int $size = 240): string
+    {
+        return self::qrSvg($this->spectateUrl(), $size);
+    }
+
+    // Ended by the Speaker: no more agendas or votes, every player and spectator sees the end-game report
+    public function isEnded(): bool
+    {
+        return $this->status === 'completed';
+    }
+
+    // The end-game report. It shows how each player voted, also on secret agendas, so only show it for an ended game
+    public function summary(): GameSummary
+    {
+        return GameSummary::for($this);
     }
 
     // The draft URL to show as a link, only when it is a https URL, so a stored javascript: URL is never linked
