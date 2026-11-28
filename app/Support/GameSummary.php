@@ -70,6 +70,8 @@ class GameSummary
             'outcome' => $outcome,
             'tied' => $outcome === null,
             'tiebreak' => $outcome !== null && $agenda->tiebreak_option === $outcome,
+            // The card text of the resolved outcome, e.g. its "FOR:" paragraph. Null for elect agendas without one
+            'effect' => $outcome !== null ? $agenda->outcomeEffect($outcome) : null,
             // Only options that got votes, most votes first
             'results' => collect($results)->filter(fn ($result) => $result['influence'] > 0)->sortByDesc('influence')->all(),
             'totalInfluence' => (int) collect($results)->sum('influence'),

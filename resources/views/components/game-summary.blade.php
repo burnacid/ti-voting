@@ -181,7 +181,7 @@
                                 @else
                                     <span class="shrink-0 max-w-[40%] truncate px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300"
                                           title="{{ $row['outcome'] }}{{ $row['tiebreak'] ? ' (tie broken by the Speaker)' : '' }}">
-                                        {{ $row['outcome'] }}{{ $row['tiebreak'] ? ' *' : '' }}
+                                        {{ $row['outcome'] }}
                                     </span>
                                 @endif
                                 <svg class="shrink-0 w-4 h-4 text-gray-500 transition-transform group-open:rotate-180 print:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -189,12 +189,33 @@
                                 </svg>
                             </summary>
 
-                            <div class="px-3 pb-3 space-y-3">
-                                @if($row['tiebreak'])
-                                    <p class="text-xs text-gray-600 dark:text-gray-400">* Tie broken by the Speaker.</p>
-                                @elseif($row['tied'])
-                                    <p class="text-xs text-gray-600 dark:text-gray-400">The tie was not broken.</p>
-                                @endif
+                            <div class="px-3 pb-3 flex flex-col md:flex-row gap-4 print:flex-row">
+                                <!-- The full agenda card, so a reader knows what was voted on -->
+                                <div class="flex justify-center items-start md:w-80 print:w-64 shrink-0">
+                                    <x-agenda-card :agenda="$agenda" />
+                                </div>
+
+                                <div class="flex-1 min-w-0 space-y-3">
+                                <!-- What happened -->
+                                <div class="rounded-lg border p-3 {{ $row['tied'] ? 'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800' : 'border-green-200 bg-green-50 dark:border-green-900 dark:bg-green-900/20' }}">
+                                    @if($row['tied'])
+                                        <p class="font-semibold text-gray-900 dark:text-white">Tied, and the tie was not broken</p>
+                                    @else
+                                        <p class="font-semibold text-green-900 dark:text-green-100">
+                                            @if(in_array($row['outcome'], ['For', 'Against'], true))
+                                                Resolved &ldquo;{{ $row['outcome'] }}&rdquo;
+                                            @else
+                                                {{ $row['outcome'] }} was elected
+                                            @endif
+                                            @if($row['tiebreak'])
+                                                <span class="font-normal">(tie broken by the Speaker)</span>
+                                            @endif
+                                        </p>
+                                        @if($row['effect'])
+                                            <p class="mt-1 text-sm text-green-900 dark:text-green-100">{{ $row['effect'] }}</p>
+                                        @endif
+                                    @endif
+                                </div>
 
                                 <!-- Results per option -->
                                 @if($row['results'])
@@ -255,6 +276,7 @@
                                         </ul>
                                     </div>
                                 @endif
+                                </div>
                             </div>
                         </details>
                     </li>
