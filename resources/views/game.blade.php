@@ -33,7 +33,8 @@
 
             <!-- Game Header -->
             @php($pillClass = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-colors')
-            <header x-data="{ invite: false, copied: null }"
+            <header x-data="{ invite: false, copied: null, who: 'players', spectateUrl: @js($game->spectateUrl()) }"
+                    x-on:spectator-link-changed.window="spectateUrl = $event.detail.url"
                     x-on:keydown.escape.window="invite = false"
                     class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 sm:p-6 mb-6">
                 <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -59,7 +60,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z"></path>
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75ZM6.75 16.5h.75v.75h-.75v-.75ZM16.5 6.75h.75v.75h-.75v-.75ZM13.5 13.5h.75v.75h-.75v-.75ZM13.5 19.5h.75v.75h-.75v-.75ZM19.5 13.5h.75v.75h-.75v-.75ZM19.5 19.5h.75v.75h-.75v-.75ZM16.5 16.5h.75v.75h-.75v-.75Z"></path>
                                 </svg>
-                                Invite players
+                                Invite
                             </button>
 
                             @if($game->safe_milty_url)
@@ -100,8 +101,9 @@
                          class="w-full max-w-sm bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 text-center">
                         <div class="flex items-start justify-between gap-4 text-left">
                             <div>
-                                <h2 id="invite-title" class="text-xl font-bold text-gray-900 dark:text-white">Invite players</h2>
-                                <p class="text-sm text-gray-600 dark:text-gray-400">Scan with a phone camera to join {{ $game->name }}.</p>
+                                <h2 id="invite-title" class="text-xl font-bold text-gray-900 dark:text-white" x-text="who === 'players' ? 'Invite players' : 'Invite spectators'">Invite players</h2>
+                                <p class="text-sm text-gray-600 dark:text-gray-400" x-show="who === 'players'">Scan with a phone camera to join {{ $game->name }}.</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400" x-show="who === 'spectators'" x-cloak>Spectators follow {{ $game->name }} live, but cannot vote. Secret votes stay secret.</p>
                             </div>
                             <button type="button" x-on:click="invite = false" aria-label="Close"
                                     class="-mr-2 -mt-1 p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700">
@@ -111,6 +113,17 @@
                             </button>
                         </div>
 
+                        <!-- Players join, spectators only watch -->
+                        <div role="tablist" aria-label="Who to invite" class="mt-4 grid grid-cols-2 gap-1 p-1 bg-gray-100 dark:bg-gray-900/60 rounded-lg text-sm font-medium">
+                            @foreach(['players' => 'Players', 'spectators' => 'Spectators'] as $key => $label)
+                                <button type="button" role="tab" x-on:click="who = '{{ $key }}'; copied = null"
+                                        x-bind:aria-selected="who === '{{ $key }}'"
+                                        x-bind:class="who === '{{ $key }}' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-600 dark:text-gray-400'"
+                                        class="py-1.5 rounded-md transition-colors">{{ $label }}</button>
+                            @endforeach
+                        </div>
+
+                        <div x-show="who === 'players'">
                         {{-- Always dark on white, so phones can scan it in dark mode too --}}
                         <div class="mt-5 mx-auto w-60 max-w-full p-3 bg-white rounded-xl ring-1 ring-gray-200 [&>svg]:w-full [&>svg]:h-auto" role="img" aria-label="QR code to join this game">
                             {!! $game->joinQrSvg() !!}
@@ -131,6 +144,32 @@
                                     Share
                                 </button>
                             </template>
+                        </div>
+                        </div>
+
+                        <!-- Read-only spectator link. Its QR code shows the link as it was when the page loaded -->
+                        <div x-show="who === 'spectators'" x-cloak>
+                            <div x-show="spectateUrl === @js($game->spectateUrl())"
+                                 class="mt-5 mx-auto w-60 max-w-full p-3 bg-white rounded-xl ring-1 ring-gray-200 [&>svg]:w-full [&>svg]:h-auto" role="img" aria-label="QR code to watch this game">
+                                {!! $game->spectateQrSvg() !!}
+                            </div>
+                            <p x-show="spectateUrl !== @js($game->spectateUrl())" x-cloak class="mt-5 text-sm text-amber-700 dark:text-amber-400">
+                                The spectator link was replaced. Reload the page to see its QR code.
+                            </p>
+                            <p class="mt-4 text-sm text-gray-600 dark:text-gray-400">Anyone with this link can watch. The Speaker can replace it in the Speaker Settings.</p>
+                            <div class="mt-5 flex flex-col sm:flex-row gap-2">
+                                <button type="button"
+                                        x-on:click="navigator.clipboard.writeText(spectateUrl).then(() => { copied = 'spectate'; setTimeout(() => copied = null, 2000) })"
+                                        class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 sm:py-2 px-4 rounded-lg transition-colors"
+                                        x-text="copied === 'spectate' ? 'Link copied' : 'Copy spectator link'">Copy spectator link</button>
+                                <template x-if="'share' in navigator">
+                                    <button type="button"
+                                            x-on:click="navigator.share({ title: @js($game->name), text: @js('Watch ' . $game->name . ' live'), url: spectateUrl }).catch(() => {})"
+                                            class="flex-1 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-100 font-semibold py-3 sm:py-2 px-4 rounded-lg transition-colors">
+                                        Share
+                                    </button>
+                                </template>
+                            </div>
                         </div>
                     </div>
                 </div>
