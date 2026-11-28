@@ -268,3 +268,18 @@ test('secret votes are only shown in the report once the game ended', function (
         ->assertSee('End-game report')
         ->assertSeeInOrder(['Bob', 'Scarcity']);
 });
+
+test('the report shows each full agenda card and what its outcome did', function () {
+    [$game, $alice, $bob] = spectatedGame(['status' => 'completed', 'ended_at' => now()]);
+    $agenda = spectatedAgenda($game, [
+        'title' => 'Economic Equality',
+        'description' => "FOR : Each player returns all of their trade goods to the supply.\nAGAINST : Each player gains 5 trade goods.",
+    ]);
+    castVote($agenda, $bob, 'Against', 3);
+    $agenda->update(['status' => 'completed', 'voting_ended_at' => now()]);
+
+    Livewire::test(GameDashboard::class, ['game' => $game, 'player' => $alice])
+        ->assertSee('agenda-card-title', false)
+        ->assertSee('Each player returns all of their trade goods to the supply.')
+        ->assertSeeInOrder(['Resolved', 'Against', 'Each player gains 5 trade goods.']);
+});

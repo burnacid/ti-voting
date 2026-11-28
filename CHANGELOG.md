@@ -4,6 +4,14 @@ All notable changes to TI Voting are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.1] - 2026-11-28
+
+### Changed
+- Each agenda in the end-game report shows the full agenda card and what happened: which outcome was resolved or who or what was elected, the card text of that outcome, and whether the Speaker broke a tie. A reader who wasn't at the table knows what each agenda did.
+
+### Fixed
+- The text of a long agenda is no longer cut off at the bottom of the card. The card grows taller to fit it.
+
 ## [1.11.0] - 2026-11-28
 
 ### Added
@@ -257,6 +265,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Milty draft integration to load factions and planets.
 - Planet agendas (any, industrial, cultural, hazardous, non-home), with extra tiles that can be added by tile number.
 
+[1.11.1]: https://github.com/burnacid/ti-voting/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/burnacid/ti-voting/compare/v1.10.5...v1.11.0
 [1.10.5]: https://github.com/burnacid/ti-voting/compare/v1.10.4...v1.10.5
 [1.10.4]: https://github.com/burnacid/ti-voting/compare/v1.10.3...v1.10.4

@@ -73,7 +73,8 @@
 
 .agenda-card-body {
     position: relative;
-    flex: 1;
+    /* Never shrinks below its text: a long agenda makes the card taller than the 5:7 card shape instead of cutting off text */
+    flex: 1 0 auto;
     margin-top: 0.625rem;
     padding: 1rem 1.125rem;
     overflow: hidden;
