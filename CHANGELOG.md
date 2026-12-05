@@ -4,7 +4,7 @@ All notable changes to TI Voting are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.12.0] - 2026-12-05
 
 ### Added
 - A Help & FAQ page at `/help`. It explains how to create, join and rejoin a game, how voting and predictions work, the Speaker Settings, spectators, ending a game and how long games are kept. It is linked from the footer and from How It Works on the home page. Each question can be linked to directly, such as `/help#spectate`, which opens it.
@@ -278,6 +278,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Milty draft integration to load factions and planets.
 - Planet agendas (any, industrial, cultural, hazardous, non-home), with extra tiles that can be added by tile number.
 
+[1.12.0]: https://github.com/burnacid/ti-voting/compare/v1.11.1...v1.12.0
 [1.11.1]: https://github.com/burnacid/ti-voting/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/burnacid/ti-voting/compare/v1.10.5...v1.11.0
 [1.10.5]: https://github.com/burnacid/ti-voting/compare/v1.10.4...v1.10.5
