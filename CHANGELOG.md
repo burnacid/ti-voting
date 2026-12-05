@@ -10,7 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A Help & FAQ page at `/help`. It explains how to create, join and rejoin a game, how voting and predictions work, the Speaker Settings, spectators, ending a game and how long games are kept. It is linked from the footer and from How It Works on the home page. Each question can be linked to directly, such as `/help#spectate`, which opens it.
 - A sitemap at `/sitemap.xml` with the public pages: home, Create Game, Help and Privacy. Games, join, rejoin and spectator links, and the admin pages are never listed.
 
+- The public pages (home, Create Game, Help and Privacy) have a description, a canonical URL and link preview tags, so search results and shared links show what the site is. The home page also describes the site as a free web application for search engines.
+
 ### Changed
+- The home page title and text name Twilight Imperium 4 and the agenda phase, so the site is easier to find by searching for them.
+- Game, join and rejoin pages, and the offline page, ask search engines not to list them, like spectator links already did. A game link posted somewhere public no longer shows up in search results.
 - `robots.txt` is served by the app instead of a static file, so it can point to the sitemap with the site's own domain. It keeps search engines out of games, join links, spectator links and the "forget game" link.
 
 ## [1.11.1] - 2026-11-28

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Help & FAQ - TI4 Hidden Agenda</title>
-    <meta name="description" content="How to create, join and vote in a TI4 Hidden Agenda game: secret voting for the agenda phase of Twilight Imperium 4.">
+    @include('partials.seo', ['title' => 'Help & FAQ - TI4 Hidden Agenda', 'description' => 'How to create, join and vote in a TI4 Hidden Agenda game: secret voting for the agenda phase of Twilight Imperium 4. Riders, Speaker Settings, spectators and more.'])
     @include('partials.icons')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

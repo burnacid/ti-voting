@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Privacy Policy - TI4 Hidden Agenda</title>
+    @include('partials.seo', ['title' => 'Privacy Policy - TI4 Hidden Agenda', 'description' => 'What TI4 Hidden Agenda stores when you play, how long it is kept and your rights. No accounts, no advertising, no tracking.'])
     @include('partials.icons')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

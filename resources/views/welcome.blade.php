@@ -3,7 +3,25 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>TI4 Hidden Agenda</title>
+    <title>TI4 Hidden Agenda - Secret agenda voting for Twilight Imperium 4</title>
+    {{-- Structured data for search engines. JSON_HEX_TAG keeps a "</script>" in a value from closing the tag --}}
+    @php
+        $description = "Secret voting for the agenda phase of Twilight Imperium 4th Edition, on every player's phone. Free, no accounts. With Riders, spectators and an end-game report.";
+        $structuredData = [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebApplication',
+            'name' => 'TI4 Hidden Agenda',
+            'url' => route('home'),
+            'description' => $description,
+            'applicationCategory' => 'GameApplication',
+            'operatingSystem' => 'Any',
+            'browserRequirements' => 'Requires JavaScript',
+            'isAccessibleForFree' => true,
+            'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
+        ];
+    @endphp
+    @include('partials.seo', ['title' => 'TI4 Hidden Agenda - Secret agenda voting for Twilight Imperium 4', 'description' => $description])
+    <script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
     @include('partials.icons')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -16,7 +34,7 @@
                     TI4 Hidden Agenda
                 </h1>
                 <p class="text-xl text-gray-600 dark:text-gray-300 mb-8">
-                    Secret voting for Twilight Imperium 4th Edition agenda phase
+                    Secret voting for the agenda phase of Twilight Imperium 4th Edition
                 </p>
             </div>
 
@@ -155,7 +173,7 @@
                         </div>
                         <h3 class="font-semibold text-gray-900 dark:text-white mb-2">2. Secret Voting</h3>
                         <p class="text-sm text-gray-600 dark:text-gray-300">
-                            Vote on agendas secretly with your influence tokens. No one sees your vote.
+                            Vote on the Twilight Imperium agendas secretly with your influence. No one sees your vote.
                         </p>
                     </div>
                     <div class="text-center">
