@@ -171,6 +171,10 @@
                         </p>
                     </div>
                 </div>
+                <p class="text-center text-sm text-gray-600 dark:text-gray-300 mt-6">
+                    More questions? Read the
+                    <a href="{{ route('help') }}" class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 underline">Help & FAQ</a>.
+                </p>
             </div>
         </div>
     </div>

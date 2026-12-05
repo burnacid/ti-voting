@@ -4,6 +4,15 @@ All notable changes to TI Voting are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- A Help & FAQ page at `/help`. It explains how to create, join and rejoin a game, how voting and predictions work, the Speaker Settings, spectators, ending a game and how long games are kept. It is linked from the footer and from How It Works on the home page. Each question can be linked to directly, such as `/help#spectate`, which opens it.
+- A sitemap at `/sitemap.xml` with the public pages: home, Create Game, Help and Privacy. Games, join, rejoin and spectator links, and the admin pages are never listed.
+
+### Changed
+- `robots.txt` is served by the app instead of a static file, so it can point to the sitemap with the site's own domain. It keeps search engines out of games, join links, spectator links and the "forget game" link.
+
 ## [1.11.1] - 2026-11-28
 
 ### Changed
