@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Create Game - TI4 Hidden Agenda</title>
+    @include('partials.seo', ['title' => 'Create Game - TI4 Hidden Agenda', 'description' => 'Start a secret agenda vote for your Twilight Imperium 4 game. Load your Milty or TI4 Lab draft, invite players with a code or QR code.'])
     @include('partials.icons')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

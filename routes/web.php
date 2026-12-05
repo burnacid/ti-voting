@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\DashboardController;
 use App\Models\Game;
 use App\Support\PlayerGames;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +28,24 @@ Route::post('/my-games/{code}/forget', function (string $code) {
 })->middleware('throttle:60,1')->name('my-games.forget');
 
 Route::view('/privacy', 'privacy')->name('privacy');
+Route::view('/help', 'help')->name('help');
+
+// Only the public pages, by route name and their view. Games, join links, spectator links and the admin are never listed
+Route::get('/sitemap.xml', function () {
+    $pages = ['home' => 'welcome', 'create-game' => 'create-game', 'help' => 'help', 'privacy' => 'privacy'];
+
+    $urls = collect($pages)->map(fn (string $view, string $name) => [
+        'loc' => route($name),
+        'lastmod' => Carbon::createFromTimestamp(filemtime(resource_path("views/{$view}.blade.php")))->toAtomString(),
+    ])->values();
+
+    return response()->view('sitemap', ['urls' => $urls])->header('Content-Type', 'application/xml');
+})->name('sitemap');
+
+// Served by the app instead of a static file, so the sitemap link has this site's own domain
+Route::get('/robots.txt', function () {
+    return response()->view('robots')->header('Content-Type', 'text/plain; charset=UTF-8');
+})->name('robots');
 
 Route::get('/create-game', function () {
     return view('create-game');

@@ -3,6 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{-- A game is private to its players, search engines should not list it even if the link ends up on a public page --}}
+    <meta name="robots" content="noindex, nofollow">
     <title>{{ $game->name }} - TI4 Hidden Agenda</title>
     @include('partials.icons')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
