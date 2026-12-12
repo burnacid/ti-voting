@@ -1,4 +1,6 @@
 <div class="space-y-6">
+    <x-attention-chime :keys="$attention ?? []" />
+
     @if($summary)
         <x-game-summary :summary="$summary" />
     @else

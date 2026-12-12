@@ -21,6 +21,8 @@
         ];
     @endphp
 
+    <x-attention-chime :keys="$attention" />
+
     <!-- Requests to rejoin as a player, any other player confirms them -->
     @foreach($rejoinRequests as $requested)
         <div wire:key="rejoin-{{ $requested->id }}" class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">

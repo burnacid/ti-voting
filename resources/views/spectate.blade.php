@@ -31,6 +31,7 @@
                         </svg>
                         Spectating
                     </span>
+                    <x-sound-toggle class="ml-auto" />
                 </div>
                 <p class="mt-1 text-sm text-gray-600 dark:text-gray-400 print:hidden">You follow this game live. Spectators cannot vote or change anything.</p>
             </header>

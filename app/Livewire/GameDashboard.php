@@ -1296,6 +1296,34 @@ class GameDashboard extends Component
             : collect();
     }
 
+    /**
+     * What this player has to do now, one key for each, such as "vote:12". The browser chimes when a new key
+     * appears, see resources/js/notify.js. A key names the agenda or request, so the next one chimes again.
+     */
+    private function attentionKeys(?Agenda $agenda, bool $hasVoted, Collection $rejoinRequests, bool $needsPhaseInfluence): array
+    {
+        $keys = [];
+
+        if ($agenda?->isVotingOpen() && !$hasVoted && !$agenda->isPlayerBlocked($this->player)) {
+            $keys[] = 'vote:'.$agenda->id;
+        }
+
+        if ($needsPhaseInfluence) {
+            $keys[] = 'influence:'.$this->game->agenda_phase_started_at?->timestamp;
+        }
+
+        foreach ($rejoinRequests as $requested) {
+            $keys[] = 'rejoin:'.$requested->id.':'.$requested->rejoin_requested_at?->timestamp;
+        }
+
+        // Only the Speaker sees the ended agenda before announcing it, and only they break a tie
+        if ($this->player->is_speaker && $agenda?->status === 'completed' && $agenda->isTied() && $agenda->outcome() === null) {
+            $keys[] = 'tie:'.$agenda->id;
+        }
+
+        return $keys;
+    }
+
     public function render()
     {
         if (!$this->player) {
@@ -1345,8 +1373,12 @@ class GameDashboard extends Component
             $this->selectedOption = 'Abstain';
         }
 
+        $rejoinRequests = $players->filter(fn ($gamePlayer) => $this->player->canApproveRejoinOf($gamePlayer) && session('rejoin_request.player') !== $gamePlayer->id);
+        $needsPhaseInfluence = !$ended && $this->game->needsInfluenceFrom($this->player);
+
         return view('livewire.game-dashboard', [
             'player' => $this->player,
+            'attention' => $ended ? [] : $this->attentionKeys($currentAgenda, $hasVoted, $rejoinRequests, $needsPhaseInfluence),
             // Asked when the game has a Milty draft and this player's faction is not one of the drafted factions
             'factionChoices' => Game::factionsFromDraft($this->game->milty_draft_data)->has($this->player->faction ?? '')
                 ? collect()
@@ -1356,12 +1388,12 @@ class GameDashboard extends Component
                 'planets' => app(PlanetService::class)->getTile($draw['tile'])['planets'] ?? [],
             ])->values(),
             'starChartPoolSize' => $this->game->milty_draft_data ? $this->game->starChartPool()->count() : 0,
-            'rejoinRequests' => $players->filter(fn ($gamePlayer) => $this->player->canApproveRejoinOf($gamePlayer) && session('rejoin_request.player') !== $gamePlayer->id),
+            'rejoinRequests' => $rejoinRequests,
             'currentAgenda' => $currentAgenda,
             'players' => $players,
             'noInfluence' => $noInfluence,
             'onlyAbstain' => $onlyAbstain,
-            'needsPhaseInfluence' => !$ended && $this->game->needsInfluenceFrom($this->player),
+            'needsPhaseInfluence' => $needsPhaseInfluence,
             // The end-game report, which shows every vote, so only once the Speaker ended the game
             'summary' => $ended ? $this->game->summary() : null,
             // For the Speaker: who did not enter their influence for this agenda phase yet

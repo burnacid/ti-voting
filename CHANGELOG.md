@@ -4,6 +4,11 @@ All notable changes to TI Voting are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.12.1] - 2026-12-12
+
+### Added
+- A short chime plays when there is something for you to do: when voting opens and you can vote, when the agenda phase starts and you need to enter your influence, when someone asks to rejoin as another player, and for the Speaker when a vote is tied. Spectators hear it when a new agenda is revealed. It doesn't play for what was already waiting when you opened the page. On phones that support it, the phone also vibrates. A Sound on / Sound off button in the game header and on the spectator page turns it off on that device, and turning it back on plays the chime once. Browsers only play sound after you have tapped the page once.
+
 ## [1.12.0] - 2026-12-05
 
 ### Added
@@ -278,6 +283,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Milty draft integration to load factions and planets.
 - Planet agendas (any, industrial, cultural, hazardous, non-home), with extra tiles that can be added by tile number.
 
+[1.12.1]: https://github.com/burnacid/ti-voting/compare/v1.12.0...v1.12.1
 [1.12.0]: https://github.com/burnacid/ti-voting/compare/v1.11.1...v1.12.0
 [1.11.1]: https://github.com/burnacid/ti-voting/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/burnacid/ti-voting/compare/v1.10.5...v1.11.0
