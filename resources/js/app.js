@@ -6,6 +6,9 @@
 
 import './echo';
 
+// Chime when there is something to do, see the attention keys of the dashboards
+import './notify';
+
 // Passkeys for the admin login, used by the views of spatie/laravel-passkeys
 import { browserSupportsWebAuthn, startAuthentication, startRegistration } from '@simplewebauthn/browser';
 window.browserSupportsWebAuthn = browserSupportsWebAuthn;

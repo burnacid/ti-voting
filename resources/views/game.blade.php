@@ -73,6 +73,9 @@
                                     View Map Draft
                                 </a>
                             @endif
+
+                            <x-sound-toggle />
+
                         </div>
                     </div>
 

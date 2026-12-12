@@ -52,6 +52,8 @@ class SpectatorDashboard extends Component
 
         return view('livewire.spectator-dashboard', [
             'summary' => null,
+            // The browser chimes when a new agenda is revealed, see resources/js/notify.js
+            'attention' => $currentAgenda?->status === 'voting' ? ['agenda:'.$currentAgenda->id] : [],
             'currentAgenda' => $currentAgenda,
             'players' => $this->game->players()->get(),
             'votedIds' => $votes->keys(),
