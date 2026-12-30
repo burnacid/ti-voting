@@ -4,6 +4,11 @@ All notable changes to TI Voting are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.12.3] - 2026-12-30
+
+### Security
+- Updated Livewire to 4.4.14, which fixes a critical vulnerability that let attackers run code on the server through paginated components (GHSA-cj62-77f8-5j8p).
+
 ## [1.12.2] - 2026-12-19
 
 ### Security
@@ -288,6 +293,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Milty draft integration to load factions and planets.
 - Planet agendas (any, industrial, cultural, hazardous, non-home), with extra tiles that can be added by tile number.
 
+[1.12.3]: https://github.com/burnacid/ti-voting/compare/v1.12.2...v1.12.3
 [1.12.2]: https://github.com/burnacid/ti-voting/compare/v1.12.1...v1.12.2
 [1.12.1]: https://github.com/burnacid/ti-voting/compare/v1.12.0...v1.12.1
 [1.12.0]: https://github.com/burnacid/ti-voting/compare/v1.11.1...v1.12.0
