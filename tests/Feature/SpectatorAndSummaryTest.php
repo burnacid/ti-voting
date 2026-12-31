@@ -108,7 +108,7 @@ test('spectators see how each player voted when votes are open', function () {
     castVote($agenda, $bob, 'Against', 4);
 
     Livewire::test(SpectatorDashboard::class, ['game' => $game])
-        ->assertSee('title="Voted Against"', false);
+        ->assertSee('title="Voted Against with 4 influence"', false);
 });
 
 test('spectators see the outcome of a finished vote, also when results are not shown to players', function () {

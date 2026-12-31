@@ -67,6 +67,7 @@ class Agenda extends Model
         'elect',
         'source',
         'secret_votes',
+        'speaker_sees_votes',
         'options',
         'status',
         'reveal_step',
@@ -80,6 +81,7 @@ class Agenda extends Model
         'options' => 'array',
         'blocked_player_ids' => 'array',
         'secret_votes' => 'boolean',
+        'speaker_sees_votes' => 'boolean',
         'voting_started_at' => 'datetime',
         'voting_ended_at' => 'datetime',
     ];
@@ -346,6 +348,22 @@ class Agenda extends Model
     public function playersWhoVoted(string $option): Collection
     {
         return $this->votes()->with('player')->where('option', $option)->get()->pluck('player')->filter()->sortBy('name')->values();
+    }
+
+    /**
+     * Whether this player may see how each player voted. Secret votes are only shown to the Speaker, when the game
+     * lets them, and only once voting ended, as they vote too. A later Speaker does not see the votes of this agenda.
+     */
+    public function votesVisibleTo(Player $player): bool
+    {
+        if (!$this->secret_votes) {
+            return true;
+        }
+
+        return $this->speaker_sees_votes
+            && $this->status === 'completed'
+            && $player->is_speaker
+            && $player->id === $this->speaker_id;
     }
 
     public function allPlayersVoted(): bool

@@ -7,6 +7,8 @@ A secret voting system for **Twilight Imperium 4th Edition (TI4)** agenda phase 
 ## Features
 - **Anonymous voting** — players cannot see how others voted until results are revealed
 - **Influence tracking** — tracks influence tokens spent per vote
+- **Private influence** — optionally, each player only sees their own remaining influence, while the others see the maximum they could vote with
+- **Votes for the Speaker** — optionally, only the Speaker sees how each player voted once voting ends
 - **Speaker controls** — only the speaker can create agendas and reveal results
 - **Milty integration** — paste a Milty draft URL to auto-load faction and planet data for all players
 - **Preset agendas** — choose from a library of TI4 agenda cards

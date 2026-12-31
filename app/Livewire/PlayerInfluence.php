@@ -11,7 +11,8 @@ use Livewire\Attributes\On;
 use Livewire\Component;
 
 /**
- * The influence a player has available, entered by the player in the game header and shown to every player.
+ * The influence a player has available, entered by the player in the game header. Shown to every player,
+ * unless the Speaker hides it with managed influence.
  */
 class PlayerInfluence extends Component
 {
@@ -91,6 +92,9 @@ class PlayerInfluence extends Component
 
     public function render()
     {
-        return view('livewire.player-influence', ['locked' => $this->isLocked()]);
+        return view('livewire.player-influence', [
+            'locked' => $this->isLocked(),
+            'hiddenNote' => $this->game->fresh()->hiddenInfluenceNote(),
+        ]);
     }
 }

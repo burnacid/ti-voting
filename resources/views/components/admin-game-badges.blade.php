@@ -27,6 +27,12 @@
     @if($game->managed_influence)
         <span class="{{ $pill }} bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200">Managed influence</span>
     @endif
+    @if($game->hidesInfluence())
+        <span class="{{ $pill }} bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200">Influence hidden</span>
+    @endif
+    @if($game->hidden_agenda && $game->speaker_sees_votes)
+        <span class="{{ $pill }} bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200">Speaker sees votes</span>
+    @endif
     @if($game->hidden_agenda === false)
         <span class="{{ $pill }} bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">Hidden Agenda off</span>
     @endif

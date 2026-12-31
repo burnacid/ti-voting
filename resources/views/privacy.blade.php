@@ -46,6 +46,8 @@
                     <p>
                         Other players in your game see your name, faction and influence, and, depending on the game's settings, the results and how you voted.
                         With Hidden Agenda on, which is the default, other players don't see how you voted, only the totals.
+                        The Speaker can choose to see how each player voted, and the voting form then tells you before you vote.
+                        The Speaker can also hide everyone's influence, so only you see how much you have left. Others then still see the influence you entered for the agenda phase, unless the Speaker turns that off.
                     </p>
                     <p>
                         A game is deleted automatically, with its players, agendas and votes,

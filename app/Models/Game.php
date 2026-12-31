@@ -34,7 +34,10 @@ class Game extends Model
         'absol_agendas',
         'show_results',
         'hidden_agenda',
+        'speaker_sees_votes',
         'managed_influence',
+        'private_influence',
+        'show_max_influence',
         'agenda_phase_started_at',
         'star_chart_tiles',
         'status',
@@ -42,9 +45,10 @@ class Game extends Model
         'ended_at',
     ];
 
-    // Same as the column default, so a new game has secret votes before it is reloaded
+    // Same as the column defaults, so they apply to a new game before it is reloaded
     protected $attributes = [
         'hidden_agenda' => true,
+        'show_max_influence' => true,
     ];
 
     protected $casts = [
@@ -56,7 +60,10 @@ class Game extends Model
         'absol_agendas' => 'boolean',
         'show_results' => 'boolean',
         'hidden_agenda' => 'boolean',
+        'speaker_sees_votes' => 'boolean',
         'managed_influence' => 'boolean',
+        'private_influence' => 'boolean',
+        'show_max_influence' => 'boolean',
         'agenda_phase_started_at' => 'datetime',
         'star_chart_tiles' => 'array',
         'ended_at' => 'datetime',
@@ -187,6 +194,48 @@ class Game extends Model
     public function needsInfluenceFrom(Player $player): bool
     {
         return $this->managed_influence && $this->agenda_phase_started_at !== null && $player->influence === null;
+    }
+
+    /**
+     * Whether players are told that the Speaker sees how they vote: on the open agenda, or on the next one between
+     * agendas. Not once the game ended, as the report shows every vote to everyone.
+     */
+    public function announcesVotesToSpeaker(): bool
+    {
+        if ($this->isEnded()) {
+            return false;
+        }
+
+        $agenda = $this->currentAgenda();
+
+        return $agenda ? $agenda->speaker_sees_votes : $this->hidden_agenda && $this->speaker_sees_votes;
+    }
+
+    // Managed influence as a reminder for each player only: nobody else sees how much they have left
+    public function hidesInfluence(): bool
+    {
+        return $this->managed_influence && $this->private_influence;
+    }
+
+    /**
+     * Whether the influence a player has left may be shown to this viewer, null for spectators. While it is hidden the
+     * Speaker does not see it either, as they could tell from it how much someone voted with.
+     */
+    public function influenceVisibleTo(?Player $viewer, Player $owner): bool
+    {
+        return !$this->hidesInfluence() || $viewer?->id === $owner->id;
+    }
+
+    // Told to a player next to their own influence while it is hidden from the others
+    public function hiddenInfluenceNote(): ?string
+    {
+        if (!$this->hidesInfluence()) {
+            return null;
+        }
+
+        return $this->show_max_influence
+            ? 'Others see the maximum you start the agenda phase with, not how much you have left.'
+            : 'Only you can see it.';
     }
 
     public static function retentionDays(): int

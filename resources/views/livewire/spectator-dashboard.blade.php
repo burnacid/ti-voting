@@ -152,19 +152,12 @@
                             @endif
                         </div>
 
-                        @if($gamePlayer->influence !== null)
-                            <x-influence-hex :value="$gamePlayer->influence" />
-                        @endif
+                        <x-available-influence :game="$game" :player="$gamePlayer" />
 
                         @if($hasPredicted)
                             <span class="shrink-0 px-2 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200">Predicted</span>
                         @elseif($openVote)
-                            <span class="shrink-0 max-w-[50%] min-w-0 flex items-center gap-1" title="Voted {{ $openVote->option }}">
-                                <span class="min-w-0 truncate px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300">{{ $openVote->option }}</span>
-                                @if($openVote->option !== 'Abstain')
-                                    <x-influence-hex :value="$openVote->influence_spent" title="{{ $openVote->influence_spent }} influence spent" sr-label="influence spent" />
-                                @endif
-                            </span>
+                            <x-vote-badge :vote="$openVote" />
                         @elseif($hasVotedHere)
                             <span class="shrink-0 px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300">Voted</span>
                         @elseif($currentAgenda?->isVotingOpen())
