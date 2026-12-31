@@ -19,6 +19,7 @@ class Player extends Model
         'session_token',
         'faction',
         'influence',
+        'phase_influence_spent',
         'is_speaker',
         'rejoin_request_token',
         'rejoin_requested_at',
@@ -33,6 +34,7 @@ class Player extends Model
     protected $casts = [
         'is_speaker' => 'boolean',
         'influence' => 'integer',
+        'phase_influence_spent' => 'integer',
         'rejoin_requested_at' => 'datetime',
         'rejoin_approved_at' => 'datetime',
     ];
@@ -45,6 +47,13 @@ class Player extends Model
             ->take(2)
             ->map(fn ($word) => mb_strtoupper(mb_substr($word, 0, 1)))
             ->implode('');
+    }
+
+    // The most this player could vote with this agenda phase: what is left plus what managed influence took for votes,
+    // so it stays the same when they vote
+    public function maxInfluence(): ?int
+    {
+        return $this->influence === null ? null : $this->influence + (int) $this->phase_influence_spent;
     }
 
     // Longer names do not fit the player list on a phone

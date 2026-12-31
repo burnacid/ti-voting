@@ -287,6 +287,7 @@ class GameDashboard extends Component
             'source' => $this->newAgendaSource,
             // Fixed for this agenda, so switching Hidden Agenda later cannot reveal its votes
             'secret_votes' => $this->game->hidden_agenda,
+            'speaker_sees_votes' => $this->game->hidden_agenda && $this->game->speaker_sees_votes,
             'options' => $options,
             'status' => 'voting',
             'reveal_step' => Agenda::STEP_WHEN_REVEALED,
@@ -709,7 +710,9 @@ class GameDashboard extends Component
                 DB::transaction(function () use ($castVote) {
                     $castVote();
 
-                    if (!Player::whereKey($this->player->id)->where('influence', '>=', (int) $this->influenceSpent)->decrement('influence', (int) $this->influenceSpent)) {
+                    if (!Player::whereKey($this->player->id)->where('influence', '>=', (int) $this->influenceSpent)->decrement('influence', (int) $this->influenceSpent, [
+                        'phase_influence_spent' => DB::raw('phase_influence_spent + ' . (int) $this->influenceSpent),
+                    ])) {
                         throw new \RuntimeException('Not enough influence');
                     }
                 });
@@ -999,6 +1002,34 @@ class GameDashboard extends Component
         $this->broadcastChange();
     }
 
+    // With Hidden Agenda, the Speaker sees how each player voted once voting ends. Like Hidden Agenda it only applies
+    // to the next agenda, so players know it before they vote
+    public function toggleSpeakerSeesVotes()
+    {
+        if (!$this->player->is_speaker || !$this->game->hidden_agenda) {
+            return;
+        }
+
+        if ($this->game->currentAgenda()) {
+            $this->dispatch('flashMessage', [
+                'Who sees the votes can only be changed between agendas.',
+                'error'
+            ]);
+            return;
+        }
+
+        $this->game->update(['speaker_sees_votes' => !$this->game->speaker_sees_votes]);
+        Log::info($this->game->speaker_sees_votes ? 'Votes shown to the Speaker' : 'Votes no longer shown to the Speaker');
+
+        $this->dispatch('flashMessage', [
+            $this->game->speaker_sees_votes
+                ? 'From the next agenda you see how each player voted once voting ends. Players are told before they vote.'
+                : 'From the next agenda you only see the totals.',
+            'info',
+        ]);
+        $this->broadcastChange();
+    }
+
     // Managed influence: the Speaker starts the agenda phase, players enter their influence and votes are taken from it
     public function toggleManagedInfluence()
     {
@@ -1015,6 +1046,11 @@ class GameDashboard extends Component
         }
 
         $on = !$this->game->managed_influence;
+        // Without managed influence every player sees the influence again
+        if ($this->game->hidesInfluence()) {
+            $this->clearHiddenInfluence();
+        }
+        $this->game->players()->update(['phase_influence_spent' => 0]);
         $this->game->update(['managed_influence' => $on, 'agenda_phase_started_at' => null]);
         Log::info($on ? 'Managed influence turned on' : 'Managed influence turned off');
 
@@ -1024,7 +1060,84 @@ class GameDashboard extends Component
                 : 'Managed influence is off. Players keep track of their own influence.',
             'info',
         ]);
+        $this->dispatch('influence-changed');
         $this->broadcastChange();
+    }
+
+    // Managed influence as a reminder for each player only: the others do not see how much they have left
+    public function togglePrivateInfluence()
+    {
+        if (!$this->player->is_speaker || !$this->game->managed_influence) {
+            return;
+        }
+
+        if ($this->game->currentAgenda()) {
+            $this->dispatch('flashMessage', [
+                'Hiding influence can only be changed between agendas.',
+                'error'
+            ]);
+            return;
+        }
+
+        $on = !$this->game->private_influence;
+        if (!$on) {
+            $this->clearHiddenInfluence();
+        }
+        $this->game->update(['private_influence' => $on]);
+        Log::info($on ? 'Influence hidden from other players' : 'Influence shown to all players');
+
+        $this->dispatch('flashMessage', [
+            $on
+                ? ($this->game->show_max_influence
+                    ? 'Players now see the maximum of the others, not how much they have left.'
+                    : 'Each player now only sees their own influence.')
+                : 'Every player sees the influence of the others again. The entered influence is cleared: start a new agenda phase to ask for it.',
+            'info',
+        ]);
+        $this->dispatch('influence-changed');
+        $this->broadcastChange();
+    }
+
+    // While influence is hidden: whether the others see the maximum a player started the agenda phase with
+    public function toggleShowMaxInfluence()
+    {
+        if (!$this->player->is_speaker || !$this->game->hidesInfluence()) {
+            return;
+        }
+
+        if ($this->game->currentAgenda()) {
+            $this->dispatch('flashMessage', [
+                'Showing the maximum influence can only be changed between agendas.',
+                'error'
+            ]);
+            return;
+        }
+
+        $on = !$this->game->show_max_influence;
+        // Players entered their influence while they were told that only they can see it
+        if ($on) {
+            $this->clearHiddenInfluence();
+        }
+        $this->game->update(['show_max_influence' => $on]);
+        Log::info($on ? 'Maximum influence shown to all players' : 'Maximum influence hidden from other players');
+
+        $this->dispatch('flashMessage', [
+            $on
+                ? 'Every player sees the maximum influence of the others. The entered influence is cleared: start a new agenda phase to ask for it.'
+                : 'Each player now only sees their own influence.',
+            'info',
+        ]);
+        $this->dispatch('influence-changed');
+        $this->broadcastChange();
+    }
+
+    // Influence entered while it was hidden is never shown to others afterwards, so the agenda phase starts over
+    private function clearHiddenInfluence(): void
+    {
+        DB::transaction(function () {
+            $this->game->players()->update(['influence' => null, 'phase_influence_spent' => 0]);
+            $this->game->update(['agenda_phase_started_at' => null]);
+        });
     }
 
     public function startAgendaPhase()
@@ -1043,7 +1156,7 @@ class GameDashboard extends Component
 
         // Everyone enters the influence they have for this agenda phase
         DB::transaction(function () {
-            $this->game->players()->update(['influence' => null]);
+            $this->game->players()->update(['influence' => null, 'phase_influence_spent' => 0]);
             $this->game->update(['agenda_phase_started_at' => now()]);
         });
         Log::info('Agenda phase started');
@@ -1398,8 +1511,8 @@ class GameDashboard extends Component
             'summary' => $ended ? $this->game->summary() : null,
             // For the Speaker: who did not enter their influence for this agenda phase yet
             'missingInfluence' => $ended ? collect() : $players->filter(fn ($gamePlayer) => $this->game->needsInfluenceFrom($gamePlayer))->values(),
-            // Without Hidden Agenda every player sees how each player voted, keyed by player id
-            'openVotes' => $currentAgenda && !$currentAgenda->secret_votes ? $currentAgenda->votes()->get()->keyBy('player_id') : collect(),
+            // How each player voted, keyed by player id. Empty when this player may not see it
+            'openVotes' => $currentAgenda?->votesVisibleTo($this->player) ? $currentAgenda->votes()->get()->keyBy('player_id') : collect(),
             'hasVoted' => $hasVoted,
             'allVoted' => $allVoted,
             'voteCount' => $voteCount,

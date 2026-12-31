@@ -117,6 +117,7 @@
                             <p>
                                 With Hidden Agenda on, which is the default, other players only see the totals, not who voted for what.
                                 With it off, every player sees how each player voted. Everyone can see who has already voted.
+                                The Speaker can also choose to see how each player voted once voting ends. A notice at the top of the game and the voting form then tell you before you vote.
                             </p>
                             <p>
                                 After the game ends, the end-game report shows how every player voted on every agenda.
@@ -178,7 +179,10 @@
                         <div class="{{ $answer }}">
                             <ul class="list-disc pl-5 space-y-2">
                                 <li><strong class="text-gray-900 dark:text-white">Hidden Agenda:</strong> votes are secret and only the totals are revealed. On by default.</li>
+                                <li><strong class="text-gray-900 dark:text-white">Speaker sees how players voted:</strong> with Hidden Agenda on, you see how each player voted once voting ends, and the other players don't. A notice at the top of the game tells everyone. Off by default.</li>
                                 <li><strong class="text-gray-900 dark:text-white">Managed influence:</strong> players enter their influence when you start the agenda phase, and their votes are taken from it.</li>
+                                <li><strong class="text-gray-900 dark:text-white">Hide influence from other players:</strong> with Managed influence on, each player only sees how much influence they have left themselves, as a reminder for the next agenda. You don't see it for the others either. Off by default.</li>
+                                <li><strong class="text-gray-900 dark:text-white">Show maximum influence:</strong> while influence is hidden, everyone still sees the influence each player entered for the agenda phase, as the most they could vote with. It doesn't go down when they vote. On by default.</li>
                                 <li><strong class="text-gray-900 dark:text-white">Show results to all players:</strong> when voting ends, every player sees the results. Off: only you see them and you announce them.</li>
                                 <li><strong class="text-gray-900 dark:text-white">Play with Absol's agendas:</strong> use the agendas of Absol's Lab instead of the official ones.</li>
                                 <li><strong class="text-gray-900 dark:text-white">Laws in effect:</strong> Representative Government, and with Absol's agendas Term Limits, change how voting works. They turn on automatically when the law passes For.</li>

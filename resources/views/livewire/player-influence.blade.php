@@ -18,13 +18,13 @@
     <div x-show="open" x-cloak x-transition.origin.top.right role="status"
          class="absolute right-0 top-full mt-1 z-20 w-56 p-3 bg-white dark:bg-gray-800 rounded-lg shadow-lg ring-1 ring-black/10 dark:ring-white/10">
         <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Your available influence</p>
-        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">The Speaker manages influence: you can change it once this agenda ends.</p>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">The Speaker manages influence: you can change it once this agenda ends.{{ $hiddenNote ? ' ' . $hiddenNote : '' }}</p>
     </div>
     @else
     <form x-show="open" x-cloak x-transition.origin.top.right wire:submit="save"
           class="absolute right-0 top-full mt-1 z-20 w-56 p-3 bg-white dark:bg-gray-800 rounded-lg shadow-lg ring-1 ring-black/10 dark:ring-white/10">
         <label for="influence" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Your available influence</label>
-        <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">Shown to every player. Leave empty to hide it.</p>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">{{ $hiddenNote ?? 'Shown to every player. Leave empty to hide it.' }}</p>
         <div class="flex gap-2">
             <input type="number" id="influence" wire:model="influence" min="0" max="99" inputmode="numeric"
                    class="w-20 px-3 py-2 text-base sm:text-sm border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">

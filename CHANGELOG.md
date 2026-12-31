@@ -4,6 +4,16 @@ All notable changes to TI Voting are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.0] - 2026-12-30
+
+### Added
+- Speaker sees how players voted, a Speaker Setting that is off by default. With Hidden Agenda on, the Speaker sees how each player voted and with how much influence once voting ends, while the other players and spectators still don't. A notice at the top of the game tells every player and spectator while it is on, like for a law in effect, and the voting form repeats it. It can only be changed between agendas and applies from the next agenda, so it never reveals votes that were already cast. When the speaker token moves, the new Speaker doesn't see the votes of earlier agendas.
+- Hide influence from other players, a Speaker Setting for games with Managed influence, off by default. Each player sees how much influence they have left for the next agenda, but nobody else does, including the Speaker and spectators. Turning it off clears the influence players entered, so it is never shown to others afterwards.
+- Show maximum influence, a Speaker Setting for when influence is hidden, on by default. Everyone sees the influence each player entered for the agenda phase, marked Max votes, as the most they could vote with. It stays the same when they vote. Turn it off to show others nothing.
+
+### Changed
+- In the player list, a vote shows the outcome with the number of votes written below it, such as "For" and "4 votes". The number was in the same hexagon as the influence a player has available, so the two were easy to mix up. With Managed influence, the hexagon now says whether it shows the votes left or the maximum.
+
 ## [1.12.4] - 2026-12-30
 
 ### Security

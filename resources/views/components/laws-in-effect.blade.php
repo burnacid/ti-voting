@@ -1,6 +1,17 @@
 @props(['game'])
 
-{{-- Laws in effect, shown to every player and spectator --}}
+{{-- Laws in effect and who sees the votes, shown to every player and spectator --}}
+@if($game->announcesVotesToSpeaker())
+    <div class="flex items-start gap-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
+        <span class="shrink-0 mt-0.5 px-2 py-0.5 rounded text-xs font-semibold uppercase bg-blue-200 text-blue-900 dark:bg-blue-800 dark:text-blue-100">Votes</span>
+        <div>
+            <p class="font-semibold text-blue-900 dark:text-blue-100">The Speaker can see how each player voted</p>
+            <p class="text-sm text-blue-800 dark:text-blue-200">
+                Once voting ends, the Speaker sees each player's vote and the influence they spent. The other players do not.
+            </p>
+        </div>
+    </div>
+@endif
 @if($game->representative_government)
     <div class="flex items-start gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
         <span class="shrink-0 mt-0.5 px-2 py-0.5 rounded text-xs font-semibold uppercase bg-amber-200 text-amber-900 dark:bg-amber-800 dark:text-amber-100">Law</span>

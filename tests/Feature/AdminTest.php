@@ -300,12 +300,14 @@ function makeSetupGames(): array
         'milty_draft_data' => ['draft' => $players('The Arborec'), 'slices' => [], 'config' => ['include_pok' => true, 'include_te_tiles' => true]],
         'fracture_in_play' => true,
         'absol_agendas' => true,
+        'speaker_sees_votes' => true,
     ]);
 
     $tiDraft = makeAdminGame('Lab PoK Game');
     $tiDraft->update([
         'milty_draft_data' => ['source' => 'tidraft', 'draft' => $players('The Winnu'), 'slices' => [], 'config' => ['include_pok' => true, 'include_te_tiles' => false]],
         'managed_influence' => true,
+        'private_influence' => true,
         'hidden_agenda' => false,
     ]);
 
@@ -335,6 +337,8 @@ test('the games list shows how each game is set up', function () {
         ->assertSee('Discordant Stars')
         ->assertSee("Absol's agendas")
         ->assertSee('Managed influence')
+        ->assertSee('Influence hidden')
+        ->assertSee('Speaker sees votes')
         ->assertSee('Hidden Agenda off')
         ->assertSee('Voting now');
 });
@@ -363,6 +367,8 @@ test('an admin can filter games by map, expansion and option', function (string 
     'voting now' => ['option', 'voting', ['Plain Game']],
     'absol' => ['option', 'absol', ['Milty TE Game']],
     'managed influence' => ['option', 'managed_influence', ['Lab PoK Game']],
+    'influence hidden' => ['option', 'private_influence', ['Lab PoK Game']],
+    'speaker sees votes' => ['option', 'speaker_sees_votes', ['Milty TE Game']],
     'hidden agenda off' => ['option', 'open_votes', ['Lab PoK Game']],
     'fracture' => ['option', 'fracture', ['Milty TE Game']],
     'unknown value is ignored' => ['map', 'nonsense', ['Milty TE Game', 'Lab PoK Game', 'String DS Game', 'Plain Game']],

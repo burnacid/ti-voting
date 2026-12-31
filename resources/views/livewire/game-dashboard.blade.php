@@ -53,7 +53,7 @@
                   class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 w-full max-w-md">
                 <h2 id="phase-influence-title" class="text-xl font-bold text-gray-900 dark:text-white mb-2">The agenda phase has started</h2>
                 <p id="phase-influence-description" class="text-sm text-gray-600 dark:text-gray-300 mb-4">
-                    Enter the influence you have available. Your votes are taken from it.
+                    Enter the influence you have available. Your votes are taken from it.{{ $game->hidesInfluence() ? ' ' . $game->hiddenInfluenceNote() : '' }}
                 </p>
 
                 <label for="phaseInfluence" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Your available influence</label>
@@ -427,6 +427,10 @@
                         <p class="text-sm text-blue-800 dark:text-blue-200 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
                             Hidden Agenda is off: every player sees how you vote.
                         </p>
+                    @elseif($currentAgenda->speaker_sees_votes)
+                        <p class="text-sm text-blue-800 dark:text-blue-200 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
+                            {{ $player->is_speaker ? 'You see how each player voted once voting ends. The other players do not.' : 'The Speaker sees how you voted once voting ends. The other players do not.' }}
+                        </p>
                     @endif
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -597,8 +601,8 @@
                                     <div class="mt-2 text-sm text-gray-600 dark:text-gray-300">
                                         {{ $result['influence'] }} influence
                                     </div>
-                                    @if(!$currentAgenda->secret_votes)
-                                        {{-- Without Hidden Agenda: who voted for this option, with the influence they spent --}}
+                                    @if($openVotes->isNotEmpty())
+                                        {{-- Without Hidden Agenda, or for a Speaker who may see the votes: who voted for this option, with the influence they spent --}}
                                         <ul class="mt-2 flex flex-wrap gap-2">
                                             @foreach($openVotes->where('option', $option)->sortByDesc('influence_spent') as $vote)
                                                 @php($voter = $players->firstWhere('id', $vote->player_id))
@@ -876,9 +880,7 @@
                             </div>
 
                             <!-- Available influence, as the blue influence value on a TI4 planet card -->
-                            @if($gamePlayer->influence !== null)
-                                <x-influence-hex :value="$gamePlayer->influence" />
-                            @endif
+                            <x-available-influence :game="$game" :player="$gamePlayer" :viewer="$player" />
 
                             <!-- Vote status, or blocking votes while the Speaker checks action cards. Players who predicted cannot vote -->
                             @if($hasPredicted)
@@ -891,16 +893,8 @@
                             @elseif($isBlocked)
                                 <span class="shrink-0 px-2 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200">Cannot vote</span>
                             @elseif($hasVotedHere && $openVotes->has($gamePlayer->id))
-                                {{-- Without Hidden Agenda everyone sees the vote --}}
-                                @php($openVote = $openVotes[$gamePlayer->id])
-                                <span class="shrink-0 max-w-[50%] min-w-0 flex items-center gap-1"
-                                      title="Voted {{ $openVote->option }}{{ $openVote->option !== 'Abstain' ? ' with ' . $openVote->influence_spent . ' influence' : '' }}">
-                                    <span class="min-w-0 truncate px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300">{{ $openVote->option }}</span>
-                                    {{-- Influence spent on the vote --}}
-                                    @if($openVote->option !== 'Abstain')
-                                        <x-influence-hex :value="$openVote->influence_spent" title="{{ $openVote->influence_spent }} influence spent" sr-label="influence spent" />
-                                    @endif
-                                </span>
+                                {{-- Without Hidden Agenda everyone sees the vote, otherwise only a Speaker who may see the votes --}}
+                                <x-vote-badge :vote="$openVotes[$gamePlayer->id]" />
                             @elseif($hasVotedHere)
                                 <span class="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
@@ -1033,12 +1027,34 @@
                                               :description="'Votes are secret: only the totals are revealed. Off: every player sees how each player votes. '
                                                   . ($agendaOpen ? 'Can be changed after this agenda.' : 'Applies from the next agenda.')" />
 
+                            {{-- With Hidden Agenda: only the Speaker sees how each player voted --}}
+                            <x-setting-switch action="toggleSpeakerSeesVotes" :on="$game->speaker_sees_votes" :disabled="$agendaOpen || !$game->hidden_agenda"
+                                              label="Speaker sees how players voted"
+                                              :description="'Once voting ends you see how each player voted, the other players do not. Players are told before they vote. '
+                                                  . (!$game->hidden_agenda ? 'Only with Hidden Agenda on, as everyone sees the votes now.' : ($agendaOpen ? 'Can be changed after this agenda.' : 'Applies from the next agenda.'))" />
+
                             {{-- Players enter their influence when the agenda phase starts, votes are taken from it --}}
                             <x-setting-switch action="toggleManagedInfluence" :on="$game->managed_influence" :disabled="$agendaOpen"
                                               label="Managed influence"
-                                              :warning="$game->hidden_agenda ? 'Hidden Agenda is on, but every player sees the influence of the others go down when they vote. This can show how much someone voted with, and hint at who voted for what.' : null"
+                                              :warning="$game->hidden_agenda && !$game->private_influence ? 'Hidden Agenda is on, but every player sees the influence of the others go down when they vote. This can show how much someone voted with, and hint at who voted for what.' : null"
                                               :description="'Start the agenda phase to ask every player for their influence. Their votes are taken from it automatically. '
                                                   . ($agendaOpen ? 'Can be changed after this agenda.' : '')" />
+
+                            {{-- Only with managed influence: a reminder for each player that the others do not see --}}
+                            @if($game->managed_influence)
+                                <x-setting-switch action="togglePrivateInfluence" :on="$game->private_influence" :disabled="$agendaOpen"
+                                                  label="Hide influence from other players"
+                                                  :description="'Each player only sees how much influence they have left themselves. You do not see it for the others either. '
+                                                      . ($agendaOpen ? 'Can be changed after this agenda.' : ($game->private_influence ? 'Turning this or Managed influence off clears the influence players entered.' : ''))" />
+                            @endif
+
+                            {{-- While influence is hidden: the others see what a player started the agenda phase with --}}
+                            @if($game->hidesInfluence())
+                                <x-setting-switch action="toggleShowMaxInfluence" :on="$game->show_max_influence" :disabled="$agendaOpen"
+                                                  label="Show maximum influence"
+                                                  :description="'Everyone sees the influence each player entered for this agenda phase. It does not go down when they vote. '
+                                                      . ($agendaOpen ? 'Can be changed after this agenda.' : ($game->show_max_influence ? 'Off: only the player sees it.' : 'Turning this on clears the influence players entered.'))" />
+                            @endif
 
                             {{-- Off: the Speaker announces the results --}}
                             <x-setting-switch action="toggleShowResults" :on="$game->show_results"
